@@ -1,0 +1,160 @@
+// Data Soal Kuis (Bisa Anda tambah atau ubah sendiri secara offline)
+const questions = [
+    {
+        question: "Hewan apa yang terkenal memiliki ingatan paling kuat?",
+        answers: [
+            { text: "Kucing", correct: false },
+            { text: "Gajah", correct: true },
+            { text: "Lumba-lumba", correct: false },
+            { text: "Burung Unta", correct: false }
+        ]
+    },
+    {
+        question: "Planet apa yang dijuluki sebagai 'Planet Merah'?",
+        answers: [
+            { text: "Mars", correct: true },
+            { text: "Venus", correct: false },
+            { text: "Jupiter", correct: false },
+            { text: "Saturnus", correct: false }
+        ]
+    },
+    {
+        question: "Siapakah pencipta lagu kebangsaan Indonesia Raya?",
+        answers: [
+            { text: "Ir. Soekarno", correct: false },
+            { text: "Moh. Hatta", correct: false },
+            { text: "W.R. Supratman", correct: true },
+            { text: "Ibu Sud", correct: false }
+        ]
+    }
+];
+
+// DOM Elements
+const startScreen = document.getElementById('start-screen');
+const quizScreen = document.getElementById('quiz-screen');
+const resultScreen = document.getElementById('result-screen');
+const startButton = document.getElementById('start-btn');
+const nextButton = document.getElementById('next-btn');
+const restartButton = document.getElementById('restart-btn');
+const questionElement = document.getElementById('question');
+const answerButtonsElement = document.getElementById('answer-buttons');
+const progressElement = document.getElementById('progress');
+const timeLeftElement = document.getElementById('time-left');
+const finalScoreElement = document.getElementById('final-score');
+const resultMessageElement = document.getElementById('result-message');
+
+let shuffledQuestions, currentQuestionIndex;
+let score = 0;
+let timer;
+let timeLeft = 15; // Waktu per soal (detik)
+
+startButton.addEventListener('click', startQuiz);
+nextButton.addEventListener('click', () => {
+    currentQuestionIndex++;
+    setNextQuestion();
+});
+restartButton.addEventListener('click', startQuiz);
+
+function startQuiz() {
+    startScreen.classList.add('hide');
+    resultScreen.classList.add('hide');
+    quizScreen.classList.remove('hide');
+    
+    // Acak soal agar urutannya selalu beda saat main lagi
+    shuffledQuestions = questions.sort(() => Math.random() - 0.5);
+    currentQuestionIndex = 0;
+    score = 0;
+    setNextQuestion();
+}
+
+function setNextQuestion() {
+    resetState();
+    showQuestion(shuffledQuestions[currentQuestionIndex]);
+    startTimer();
+}
+
+function showQuestion(question) {
+    questionElement.innerText = question.question;
+    progressElement.innerText = `Soal ${currentQuestionIndex + 1} dari ${shuffledQuestions.length}`;
+    
+    question.answers.forEach(answer => {
+        const button = document.createElement('button');
+        button.innerText = answer.text;
+        button.classList.add('btn');
+        if (answer.correct) {
+            button.dataset.correct = answer.correct;
+        }
+        button.addEventListener('click', selectAnswer);
+        answerButtonsElement.appendChild(button);
+    });
+}
+
+function resetState() {
+    clearInterval(timer);
+    timeLeft = 15;
+    timeLeftElement.innerText = timeLeft;
+    nextButton.classList.add('hide');
+    while (answerButtonsElement.firstChild) {
+        answerButtonsElement.removeChild(answerButtonsElement.firstChild);
+    }
+}
+
+function startTimer() {
+    timer = setInterval(() => {
+        timeLeft--;
+        timeLeftElement.innerText = timeLeft;
+        if (timeLeft <= 0) {
+            clearInterval(timer);
+            // Jika waktu habis, kunci semua tombol dan tunjukkan yang benar
+            revealAnswers();
+            nextButton.classList.remove('hide');
+        }
+    }, 1000);
+}
+
+function selectAnswer(e) {
+    clearInterval(timer);
+    const selectedButton = e.target;
+    const correct = selectedButton.dataset.correct === 'true';
+    
+    if (correct) {
+        selectedButton.classList.add('correct');
+        score += 20; // Poin per soal benar
+    } else {
+        selectedButton.classList.add('wrong');
+    }
+    
+    revealAnswers();
+    
+    if (shuffledQuestions.length > currentQuestionIndex + 1) {
+        nextButton.classList.remove('hide');
+    } else {
+        // Jika soal terakhir selesai, tunggu 1.5 detik lalu ke halaman hasil
+        setTimeout(showResult, 1500);
+    }
+}
+
+function revealAnswers() {
+    Array.from(answerButtonsElement.children).forEach(button => {
+        if (button.dataset.correct === 'true') {
+            button.classList.add('correct');
+        }
+        button.disabled = true; // Kunci tombol agar tidak bisa klik dua kali
+    });
+}
+
+function showResult() {
+    quizScreen.classList.add('hide');
+    resultScreen.classList.remove('hide');
+    finalScoreElement.innerText = score;
+    
+    // Pesan berdasarkan performa skor
+    let maxScore = shuffledQuestions.length * 20;
+    if (score === maxScore) {
+        resultMessageElement.innerText = "Luar Biasa! Kamu Jenius! 🏆";
+    } else if (score >= maxScore / 2) {
+        resultMessageElement.innerText = "Keren! Pertahankan prestasimu! 👍";
+    } else {
+        resultMessageElement.innerText = "Jangan menyerah, coba lagi yuk! 💪";
+    }
+}

@@ -1,0 +1,95 @@
+:root {
+    --primary-color: #4a00e0;
+    --secondary-color: #8e2de2;
+    --bg-color: #f4f7f6;
+    --text-color: #333;
+    --correct-color: #2ecc71;
+    --wrong-color: #e74c3c;
+}
+
+* {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    color: var(--text-color);
+}
+
+.quiz-container {
+    background: white;
+    width: 90%;
+    max-width: 500px;
+    border-radius: 15px;
+    padding: 30px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    text-align: center;
+}
+
+.screen {
+    transition: all 0.3s ease;
+}
+
+.hide {
+    display: none !important;
+}
+
+h1 { color: var(--primary-color); margin-bottom: 10px; }
+.question-text { font-size: 1.2rem; font-weight: bold; margin-bottom: 20px; text-align: left; }
+
+.quiz-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    font-weight: bold;
+    color: #666;
+}
+
+.btn-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.btn {
+    background-color: #f0f0f0;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    outline: none;
+    text-align: left;
+}
+
+.btn:hover { background-color: #e0e0e0; border-color: #bbb; }
+
+#start-btn, #next-btn, #restart-btn {
+    background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+    color: white;
+    text-align: center;
+    border: none;
+    font-weight: bold;
+    width: 100%;
+}
+
+#start-btn:hover, #next-btn:hover, #restart-btn:hover { opacity: 0.9; transform: scale(1.02); }
+
+/* Warna Jawaban */
+.correct { background-color: var(--correct-color) !important; color: white; border-color: var(--correct-color); }
+.wrong { background-color: var(--wrong-color) !important; color: white; border-color: var(--wrong-color); }
+
+#final-score {
+    font-size: 4rem;
+    font-weight: bold;
+    color: var(--secondary-color);
+    margin: 20px 0;
+}
